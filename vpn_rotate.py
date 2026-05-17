@@ -242,12 +242,14 @@ def manual_mode(config):
     input("\nPress ENTER to start monitoring...")
 
     monitor_connection(config)
-
+    
 
 def delayed_auto_mode(config):
     config_folder = config["config_folder"]
+    delay = config["auto_monitor_delay"]
 
     while True:
+
         configs = get_config_files(config_folder)
 
         if not configs:
@@ -256,18 +258,26 @@ def delayed_auto_mode(config):
 
         selected = random.choice(configs)
 
-        if connect_vpn(config_folder, selected):
-            break
+        # Try connecting
+        if not connect_vpn(config_folder, selected):
+            time.sleep(2)
+            continue
 
-        time.sleep(2)
+        print(f"\nWaiting {delay} seconds before monitoring...")
+        time.sleep(delay)
 
-    delay = config["auto_monitor_delay"]
+        # Start monitoring
+        monitor_connection(config)
 
-    print(f"\nWaiting {delay} seconds before monitoring...")
-    time.sleep(delay)
+        # monitor_connection returns only after disconnect
+        print("\nSwitching to another VPN...\n")
 
-    monitor_connection(config)
+        time.sleep(3)
 
+
+# ----------------------------
+# Configuration
+# ----------------------------
 def update_configuration(config):
 
     print("\nLeave empty to keep previous value.\n")
